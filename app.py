@@ -6,6 +6,15 @@ import os
 from pypdf import PdfReader
 from groq import Groq
 
+# ============ LOAD API KEY FROM ENVIRONMENT ============
+GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+
+if not GROQ_API_KEY:
+    print("=" * 60)
+    print("⚠️  WARNING: GROQ_API_KEY not found!")
+    print("📝 Create a .env file with: GROQ_API_KEY=your_key_here")
+    print("=" * 60)
+
 app = FastAPI()
 documents = {}
 document_texts = {}
@@ -246,14 +255,16 @@ async def delete_document(doc_id: str):
         return {"status": "success"}
     return {"status": "error"}
 
-# ============ GROQ AI ============
-# 🔑 YOUR API KEY (ALREADY ADDED!)
-client = Groq(api_key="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")
+# ============ GROQ AI - USES ENVIRONMENT VARIABLE ============
+client = Groq(api_key=GROQ_API_KEY)
 
 @app.get("/ask")
 async def ask(doc_id: str, question: str):
     if doc_id not in document_texts:
         return JSONResponse({"answer": "⚠️ Please upload a document first!"})
+    
+    if not GROQ_API_KEY:
+        return JSONResponse({"answer": "⚠️ GROQ_API_KEY not set! Create a .env file with your key."})
     
     # Get document text (first 2000 characters to save memory)
     text = document_texts[doc_id]
@@ -282,6 +293,10 @@ if __name__ == "__main__":
     print("=" * 60)
     print("📂 Open: http://localhost:8000")
     print("📄 Upload PDF and ask questions")
-    print("✅ GUARANTEED TO WORK FIRST TRY!")
+    if GROQ_API_KEY:
+        print("✅ GROQ_API_KEY loaded from environment")
+    else:
+        print("⚠️  GROQ_API_KEY not found! Create .env file")
+        print("📝 .env file should contain: GROQ_API_KEY=your_key_here")
     print("=" * 60)
     uvicorn.run(app, host="0.0.0.0", port=8000)
