@@ -1,0 +1,17 @@
+{
+  "name": "rag-document-qa-monorepo",
+  "version": "1.0.0",
+  "description": "RAG Document Q&A Chatbot - Monorepo",
+  "private": true,
+  "scripts": {
+    "vercel-build": "cd frontend && npm install && npm run build",
+    "dev": "concurrently \"cd backend && uvicorn app.main:app --reload --port 8000\" \"cd frontend && npm run dev\"",
+    "install:all": "cd frontend && npm install && cd ../backend && pip install -r requirements.txt"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
