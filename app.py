@@ -6,20 +6,19 @@ import os
 from pypdf import PdfReader
 from groq import Groq
 
-# ============ LOAD API KEY FROM ENVIRONMENT ============
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
 if not GROQ_API_KEY:
     print("=" * 60)
-    print("⚠️  WARNING: GROQ_API_KEY not found!")
-    print("📝 Create a .env file with: GROQ_API_KEY=your_key_here")
+    print("  WARNING: GROQ_API_KEY not found!")
+    print(" Create a .env file with: GROQ_API_KEY=your_key_here")
     print("=" * 60)
 
 app = FastAPI()
 documents = {}
 document_texts = {}
 
-# ============ BEAUTIFUL UI ============
+
 HTML = """
 <!DOCTYPE html>
 <html>
@@ -66,30 +65,30 @@ HTML = """
 <body>
     <div class="container">
         <div class="header">
-            <h1>📄 RAG Document Q&A</h1>
+            <h1>RAG Document Q&A</h1>
             <p>Upload PDF and ask questions with AI</p>
         </div>
         <div class="grid">
             <div>
                 <div class="card">
-                    <h2>📤 Upload</h2>
+                    <h2> Upload</h2>
                     <div class="upload-area" id="uploadArea">
-                        <div class="icon">📁</div>
+                        <div class="icon"></div>
                         <p>Click to upload PDF</p>
                         <input type="file" id="fileInput" accept=".pdf">
                     </div>
                     <div id="uploadStatus" style="margin-top:10px;color:#4CAF50;"></div>
                 </div>
                 <div class="card" style="margin-top:20px;">
-                    <h2>📚 Documents</h2>
+                    <h2> Documents</h2>
                     <div id="docList"><p style="color:#666;text-align:center;">No documents</p></div>
                 </div>
             </div>
             <div class="card">
-                <h2>💬 Chat</h2>
+                <h2> Chat</h2>
                 <div class="chat-container">
                     <div class="messages" id="messages">
-                        <div class="message assistant"><div class="bubble">👋 Upload a PDF and ask me anything!</div></div>
+                        <div class="message assistant"><div class="bubble"> Upload a PDF and ask me anything!</div></div>
                     </div>
                     <div class="input-area">
                         <input type="text" id="questionInput" placeholder="Ask a question..." disabled>
@@ -114,16 +113,16 @@ HTML = """
         fileInput.addEventListener('change', async (e) => {
             const file = e.target.files[0];
             if (!file) return;
-            uploadStatus.textContent = '⏳ Uploading...';
+            uploadStatus.textContent = ' Uploading...';
             const formData = new FormData();
             formData.append('file', file);
             try {
                 const response = await fetch('/upload', { method: 'POST', body: formData });
                 const data = await response.json();
-                uploadStatus.textContent = '✅ ' + data.message;
+                uploadStatus.textContent = ' ' + data.message;
                 loadDocuments();
             } catch (error) {
-                uploadStatus.textContent = '❌ Upload failed';
+                uploadStatus.textContent = ' Upload failed';
             }
             fileInput.value = '';
         });
@@ -151,7 +150,7 @@ HTML = """
             questionInput.disabled = false;
             sendBtn.disabled = false;
             loadDocuments();
-            addMessage('assistant', '📄 Document selected! Ask me anything.');
+            addMessage('assistant', ' Document selected! Ask me anything.');
         };
         
         window.deleteDocument = async function(docId) {
@@ -185,7 +184,7 @@ HTML = """
                 addMessage('assistant', data.answer);
             } catch (error) {
                 messages.removeChild(messages.lastElementChild);
-                addMessage('assistant', '❌ Error getting answer.');
+                addMessage('assistant', ' Error getting answer.');
             }
             isProcessing = false;
             sendBtn.disabled = false;
@@ -204,8 +203,6 @@ HTML = """
 </body>
 </html>
 """
-
-# ============ API ENDPOINTS ============
 
 @app.get("/", response_class=HTMLResponse)
 async def home():
@@ -236,7 +233,7 @@ async def upload(file: UploadFile = File(...)):
     
     return JSONResponse({
         "status": "success",
-        "message": f"✅ {file.filename} uploaded! ({len(text)} characters)"
+        "message": f" {file.filename} uploaded! ({len(text)} characters)"
     })
 
 @app.get("/documents")
@@ -255,16 +252,15 @@ async def delete_document(doc_id: str):
         return {"status": "success"}
     return {"status": "error"}
 
-# ============ GROQ AI - USES ENVIRONMENT VARIABLE ============
 client = Groq(api_key=GROQ_API_KEY)
 
 @app.get("/ask")
 async def ask(doc_id: str, question: str):
     if doc_id not in document_texts:
-        return JSONResponse({"answer": "⚠️ Please upload a document first!"})
+        return JSONResponse({"answer": " Please upload a document first!"})
     
     if not GROQ_API_KEY:
-        return JSONResponse({"answer": "⚠️ GROQ_API_KEY not set! Create a .env file with your key."})
+        return JSONResponse({"answer": " GROQ_API_KEY not set! Create a .env file with your key."})
     
     # Get document text (first 2000 characters to save memory)
     text = document_texts[doc_id]
@@ -289,14 +285,14 @@ async def ask(doc_id: str, question: str):
 
 if __name__ == "__main__":
     print("=" * 60)
-    print("🚀 RAG CHATBOT WITH GROQ AI")
+    print(" RAG CHATBOT WITH GROQ AI")
     print("=" * 60)
-    print("📂 Open: http://localhost:8000")
-    print("📄 Upload PDF and ask questions")
+    print(" Open: http://localhost:8000")
+    print(" Upload PDF and ask questions")
     if GROQ_API_KEY:
-        print("✅ GROQ_API_KEY loaded from environment")
+        print(" GROQ_API_KEY loaded from environment")
     else:
-        print("⚠️  GROQ_API_KEY not found! Create .env file")
-        print("📝 .env file should contain: GROQ_API_KEY=your_key_here")
+        print("  GROQ_API_KEY not found! Create .env file")
+        print(" .env file should contain: GROQ_API_KEY=your_key_here")
     print("=" * 60)
     uvicorn.run(app, host="0.0.0.0", port=8000)
