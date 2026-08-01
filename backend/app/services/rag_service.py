@@ -1,6 +1,6 @@
 import time
 from langchain.prompts import PromptTemplate
-from langchain.llms import HuggingFacePipeline
+from langchain_community.llms import HuggingFacePipeline
 from transformers import pipeline, AutoTokenizer, AutoModelForSeq2SeqLM
 from app.services.vector_store import VectorStore
 from app.models.schemas import SourceReference, QuestionResponse

@@ -1,15 +1,14 @@
 {
-  "version": 2,
   "builds": [
     {
       "src": "backend/app/main.py",
       "use": "@vercel/python"
     },
     {
-      "src": "frontend/package.json",
-      "use": "@vercel/static-build",
+      "src": "frontend/index.html",
+      "use": "@vercel/static",
       "config": {
-        "distDir": "frontend/dist"
+        "distDir": "frontend"
       }
     }
   ],
@@ -20,12 +19,7 @@
     },
     {
       "src": "/(.*)",
-      "dest": "frontend/dist/$1"
+      "dest": "frontend/$1"
     }
-  ],
-  "env": {
-    "EMBEDDING_MODEL": "sentence-transformers/all-MiniLM-L6-v2",
-    "LLM_MODEL": "google/flan-t5-large",
-    "VECTOR_STORE_PATH": "/tmp/vector_store"
-  }
+  ]
 }
