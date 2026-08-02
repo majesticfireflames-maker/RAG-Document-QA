@@ -6,6 +6,9 @@ import os
 from pypdf import PdfReader
 from groq import Groq
 
+from dotenv import load_dotenv
+load_dotenv()
+
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
 if not GROQ_API_KEY:
@@ -252,7 +255,7 @@ async def delete_document(doc_id: str):
         return {"status": "success"}
     return {"status": "error"}
 
-client = Groq(api_key=GROQ_API_KEY)
+client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 
 @app.get("/ask")
 async def ask(doc_id: str, question: str):
